@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from .model import COLORS, Flow, Project, Stakeholder
+
+_DOUGHNUT_DIR = Path(__file__).resolve().parent.parent / "data" / "examples" / "doughnut"
 
 
 def _build(name, description, actors, flows, focal_name) -> Project:
@@ -38,6 +42,19 @@ def essai_de_jeu() -> Project:
     )
 
 
+def _from_json(filename: str):
+    """Charge un scénario Doughnut fourni dans data/examples/doughnut/."""
+    def loader() -> Project:
+        from .io import load_json
+        return load_json((_DOUGHNUT_DIR / filename).read_text(encoding="utf-8"))
+    return loader
+
+
 EXAMPLES = {
     "Exemple pédagogique (transport collectif)": essai_de_jeu,
+    "Pereira et al. (2018), réseau partiel · T0 sans Doughnut": _from_json("T0_base.json"),
+    "Test 1 · Doughnut global (T1)": _from_json("T1_doughnut_global.json"),
+    "Test 2 · Doughnut en deux nœuds (T2)": _from_json("T2_doughnut_2_noeuds.json"),
+    "Test 1 bis · Doughnut global avec retour": _from_json("T1_doughnut_global_retour.json"),
+    "Test 2 bis · Doughnut en deux nœuds avec retour": _from_json("T2_doughnut_2_noeuds_retour.json"),
 }

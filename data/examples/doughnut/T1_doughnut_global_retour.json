@@ -181,7 +181,8 @@
    "target": "s1",
    "name": "Réduire l'empreinte environnementale du projet",
    "score": 0.96,
-   "category": "Environnemental"
+   "category": "Environnemental",
+   "description": "Plafond écologique (changement climatique, pollution de l'air). Cibles ODD 11.6 et 9.4. Score 0,96 par hypothèse (limite non négociable)."
   },
   {
    "id": "f17",
@@ -189,7 +190,8 @@
    "target": "s4",
    "name": "Limiter les émissions de la flotte",
    "score": 0.96,
-   "category": "Environnemental"
+   "category": "Environnemental",
+   "description": "Plafond écologique (changement climatique, pollution de l'air). Cibles ODD 3.9 et 13.2. Score 0,96 par hypothèse."
   },
   {
    "id": "f18",
@@ -197,7 +199,8 @@
    "target": "s3",
    "name": "Respecter les objectifs climat et qualité de l'air",
    "score": 0.96,
-   "category": "Environnemental"
+   "category": "Environnemental",
+   "description": "Plafond écologique (changement climatique, pollution de l'air). Cibles ODD 11.6 et 13.2. Score 0,96 par hypothèse."
   },
   {
    "id": "f19",
@@ -205,7 +208,8 @@
    "target": "s1",
    "name": "Concevoir un service sûr et accessible",
    "score": 0.96,
-   "category": "Social"
+   "category": "Social",
+   "description": "Plancher social (santé, équité sociale). Cibles ODD 11.2 et 3.6. Score 0,96 par hypothèse."
   },
   {
    "id": "f20",
@@ -213,7 +217,8 @@
    "target": "s3",
    "name": "Garantir l'accès et un tarif abordable pour tous",
    "score": 0.96,
-   "category": "Social"
+   "category": "Social",
+   "description": "Plancher social (équité sociale, revenu). Cibles ODD 11.2, 10.2 et 1.4. Score 0,96 par hypothèse."
   },
   {
    "id": "f21",
@@ -221,7 +226,8 @@
    "target": "s4",
    "name": "Assurer des conditions de travail décentes",
    "score": 0.96,
-   "category": "Social"
+   "category": "Social",
+   "description": "Plancher social (revenu et travail). Cible ODD 8.8. Score 0,96 par hypothèse."
   },
   {
    "id": "f22",
@@ -229,7 +235,8 @@
    "target": "s7",
    "name": "Réduction des émissions et amélioration de l'accès",
    "score": 0.96,
-   "category": "Environnemental"
+   "category": "Environnemental",
+   "description": "Flux de retour de l'expérience complémentaire (T1 bis / T2 bis), noté 0,96 par hypothèse."
   }
  ]
 }
