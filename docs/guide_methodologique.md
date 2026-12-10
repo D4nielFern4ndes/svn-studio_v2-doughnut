@@ -113,7 +113,9 @@ Les données restent dans l'onglet du navigateur : **exportez le projet en JSON*
 
 Page **Accueil**, partie « Démarrer », trois choix :
 
-- **Découvrir avec un exemple** : choisissez l'exemple puis cliquez **Charger l'exemple**.
+- **Découvrir avec un exemple** : choisissez l'exemple puis cliquez **Charger l'exemple**. Le menu
+  propose l'*Exemple pédagogique* (partie 4) et les cinq scénarios des tests Doughnut : T0 (réseau
+  sans Doughnut), T1, T2, T1 bis et T2 bis. Rien à télécharger.
 - **Importer vos données** : cliquez **Importer un fichier**. Sur la page **1. Importer / exporter**,
   gardez *Importer un fichier* et choisissez votre fichier (CSV, TXT, TSV, DAT, JSON ou XLSX). Pour
   un tableau de flux, l'outil affiche un **aperçu** : nombre de flux et de parties prenantes lus,
@@ -224,8 +226,10 @@ B − A, et les 10 chemins critiques de chaque scénario avec leur rang dans l'a
 prenantes et les flux sont rapprochés par leur **nom** : gardez les mêmes noms dans les deux
 fichiers. Une case vide signifie que l'élément n'existe pas dans ce scénario.
 
-Exemple : ouvrez `T0_base.json` à l'étape 1, puis importez `T1_doughnut_global.json` comme
-scénario B (dossier `data/examples/doughnut/` du dépôt).
+Exemple : page **Accueil**, chargez le scénario *T0 sans Doughnut* depuis le menu d'exemples.
+Sur cette page, importez ensuite `T1_doughnut_global.json` comme scénario B. Pour obtenir ce
+fichier sans passer par le dépôt : chargez *Test 1 · Doughnut global (T1)* depuis le menu,
+exportez-le en JSON (page 1, onglet **Exporter**), puis rechargez T0.
 
 ---
 
