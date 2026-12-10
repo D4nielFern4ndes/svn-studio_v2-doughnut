@@ -162,3 +162,22 @@ def test_fichiers_json_valides():
     for f in FILES.values():
         d = json.loads((DIR / f).read_text(encoding="utf-8"))
         assert d["focal"] == "s1" and all(0 <= x["score"] <= 1 for x in d["flows"])
+
+
+def test_scenarios_doughnut_dans_le_menu_d_exemples():
+    """Les cinq scénarios Doughnut se chargent depuis le menu d'exemples de l'accueil."""
+    from svn_core import examples
+    from svn_core import find_cycles
+    attendus = {"T0": 24, "(T1)": 24, "(T2)": 24, "Test 1 bis": 36, "Test 2 bis": 36}
+    for cle, n in attendus.items():
+        nom = next(k for k in examples.EXAMPLES if cle in k)
+        projet = examples.EXAMPLES[nom]()
+        assert len(find_cycles(projet).cycles) == n
+
+
+def test_flux_du_doughnut_justifies_par_les_odd():
+    """Chaque exigence du Doughnut porte sa justification (cibles ODD) dans sa description."""
+    for f in ("T1_doughnut_global.json", "T2_doughnut_2_noeuds.json"):
+        d = json.loads((DIR / f).read_text(encoding="utf-8"))
+        flux = [x for x in d["flows"] if x["source"] in ("s7", "s8")]
+        assert len(flux) == 6 and all("ODD" in x["description"] for x in flux)
