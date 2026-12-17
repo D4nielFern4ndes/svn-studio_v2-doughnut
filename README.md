@@ -9,7 +9,7 @@ le domaine, sans programmation.
   produit des scores de ses flux.
 - Classer parties prenantes et flux : WSO, WOO, WIO, WVFO (fondés sur les cycles) et influence
   moyenne par les flux émis, reçus, ou les deux.
-- Comparer deux à quatre scénarios d'un même réseau (par exemple sans Doughnut, Doughnut global
+- Comparer deux à six scénarios d'un même réseau (par exemple sans Doughnut, Doughnut global
   et Doughnut en deux nœuds), enregistrés au fur et à mesure dans une liste.
 - Importer en CSV, TXT, JSON ou XLSX (Excel) ; exporter en JSON, XLSX, CSV et au format `.dat` de
   MatrixPath.

@@ -217,7 +217,7 @@ Page **1. Importer / exporter**, onglet **Exporter** :
 
 ### Outil — Comparer des scénarios
 
-Menu **Outils › Comparer des scénarios**. La page compare **deux à quatre** scénarios.
+Menu **Outils › Comparer des scénarios**. La page compare **deux à six** scénarios.
 
 1. **Enregistrer les scénarios.** Trois onglets permettent d'ajouter un scénario à la liste :
    *Projet actuel* (une copie du projet tel qu'il est maintenant, sous le nom de votre choix),
@@ -227,11 +227,11 @@ Menu **Outils › Comparer des scénarios**. La page compare **deux à quatre** 
    un menu permet d'en choisir un autre. On peut ainsi enregistrer le projet, le modifier aux
    étapes 1 à 3, enregistrer la nouvelle version, et ainsi de suite. Le bouton *Retirer* enlève
    un scénario de la liste.
-2. **Choisir les scénarios à comparer** (2 à 4). Ils reçoivent les lettres A, B, C, D dans
+2. **Choisir les scénarios à comparer** (2 à 6). Ils reçoivent les lettres A à F dans
    l'ordre du choix ; **A est la référence**.
 3. **Lire les résultats.** La page met côte à côte les chiffres clés (nombre de cycles, meilleur
    cycle), un indicateur au choix (WSO, influence moyenne, WOO, WIO, WVFO) avec l'écart de chaque
-   scénario à la référence (B − A, C − A, D − A), et les 10 chemins critiques de chaque scénario
+   scénario à la référence (B − A, C − A... F − A), et les 10 chemins critiques de chaque scénario
    avec leur rang dans tous les autres.
 
 Les parties prenantes et les flux sont rapprochés par leur **nom** : gardez les mêmes noms dans

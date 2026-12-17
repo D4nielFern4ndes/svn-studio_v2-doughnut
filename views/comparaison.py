@@ -9,12 +9,12 @@ from svn_core.comparaison import (LETTERS, Scenario, compare_critical_paths_n, c
                                   gap_label, summary)
 from svn_core.model import Project
 
-MAX_COMPARE = 4
-COLORS = ["#9aa5b1", "#298ca6", "#e09f3e", "#7b5ea7"]  # A (référence) gris, puis B, C, D
+MAX_COMPARE = 6
+COLORS = ["#9aa5b1", "#298ca6", "#e09f3e", "#7b5ea7", "#c4515c", "#4f9a5b"]  # A (référence) gris, puis B à F
 
 st.title("Comparer des scénarios")
 st.markdown(
-    "Mettez côte à côte **deux à quatre** versions d'un même réseau, par exemple **sans** "
+    "Mettez côte à côte **deux à six** versions d'un même réseau, par exemple **sans** "
     "Doughnut, avec un **Doughnut global** et avec un **Doughnut en deux nœuds**. "
     "Enregistrez d'abord chaque scénario dans la liste ci-dessous (le projet actuel, un exemple "
     "ou un fichier), puis choisissez ceux à comparer. Les parties prenantes et les flux sont "

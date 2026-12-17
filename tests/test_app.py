@@ -43,21 +43,23 @@ def test_page_comparaison_avec_deux_scenarios():
     assert any("Doughnut" in c.value for c in at.caption)
 
 
-def test_page_comparaison_avec_quatre_scenarios():
-    """Quatre scénarios côte à côte : colonnes A à D et écarts à la référence A."""
+def test_page_comparaison_avec_six_scenarios():
+    """Six scénarios côte à côte : colonnes A à F et écarts à la référence A."""
     at = st_testing.AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
     at.session_state["scenarios"] = {
         "T0": _scenario("T0_base.json"), "T1": _scenario("T1_doughnut_global.json"),
         "T2": _scenario("T2_doughnut_2_noeuds.json"),
-        "T1 bis": _scenario("T1_doughnut_global_retour.json")}
+        "T1 bis": _scenario("T1_doughnut_global_retour.json"),
+        "T2 bis": _scenario("T2_doughnut_2_noeuds_retour.json"),
+        "T0 (2)": _scenario("T0_base.json")}
     at.run()
     at.switch_page("views/comparaison.py")
     at.run()
     assert not at.exception, at.exception
     cols = list(at.dataframe[1].value.columns)
-    assert cols[:5] == ["Élément", "A", "B", "C", "D"]
-    assert "Écart (D − A)" in cols
-    assert "Rang D" in at.dataframe[2].value.columns
+    assert cols[:7] == ["Élément", "A", "B", "C", "D", "E", "F"]
+    assert "Écart (F − A)" in cols
+    assert "Rang F" in at.dataframe[2].value.columns
 
 
 def test_page_comparaison_enregistrer_et_retirer():
