@@ -1,11 +1,17 @@
-"""Comparaison de deux scénarios d'un même réseau (par exemple avec et sans Doughnut).
+"""Comparaison de plusieurs scénarios d'un même réseau (par exemple sans Doughnut,
+Doughnut global, Doughnut en deux nœuds).
 
-Les deux projets sont des fichiers distincts : leurs identifiants internes peuvent
+Les scénarios sont repérés par une lettre (A, B, C, D...). Le premier est la
+**référence** : les écarts sont calculés par rapport à lui.
+
+Les projets sont des fichiers distincts : leurs identifiants internes peuvent
 différer. Les parties prenantes et les flux sont donc rapprochés par leur **nom**
 (sans tenir compte des majuscules ni des espaces en début ou fin).
 
 Aucun nouveau calcul n'est introduit : on réutilise ``find_cycles`` et ``compute_all``
-sur chaque scénario, puis on met les valeurs côte à côte.
+sur chaque scénario, puis on met les valeurs côte à côte. Les fonctions à deux scénarios
+(``compare_indicator(a, b, ...)``, ``compare_critical_paths(a, b)``) sont des cas
+particuliers des fonctions à plusieurs scénarios (suffixe ``_n``).
 """
 
 from __future__ import annotations
@@ -45,24 +51,45 @@ def summary(sc: Scenario) -> dict:
     }
 
 
-def compare_indicator(a: Scenario, b: Scenario, key: str) -> list[dict]:
-    """Valeurs d'un indicateur dans les deux scénarios, élément par élément.
+LETTERS = "ABCDEFGH"
 
-    ``key`` est une clé de ``METRICS`` (WSO, INFLUENCE_EMIS, ...). Un élément présent
-    dans un seul scénario a la valeur ``None`` dans l'autre (« absent »).
-    L'ordre suit le scénario A, puis les éléments propres au scénario B.
+
+def gap_label(label: str, ref: str) -> str:
+    """Nom de la colonne d'écart d'un scénario par rapport à la référence."""
+    return f"Écart ({label} − {ref})"
+
+
+def compare_indicator_n(scenarios: dict[str, Scenario], key: str) -> list[dict]:
+    """Valeurs d'un indicateur dans chaque scénario, élément par élément.
+
+    ``scenarios`` associe une lettre (A, B, C...) à un scénario ; le premier est la
+    référence. ``key`` est une clé de ``METRICS`` (WSO, INFLUENCE_EMIS, ...). Un élément
+    absent d'un scénario y a la valeur ``None``, et son écart aussi. L'ordre suit le
+    premier scénario, puis les éléments nouveaux des suivants.
     """
-    va = {_key(r.name): r for r in a.metrics[key]}
-    vb = {_key(r.name): r for r in b.metrics[key]}
-    order = list(va) + [k for k in vb if k not in va]
+    labels = list(scenarios)
+    ref = labels[0]
+    values = {lab: {_key(r.name): r for r in sc.metrics[key]} for lab, sc in scenarios.items()}
+    order: list[str] = []
+    for lab in labels:
+        order += [k for k in values[lab] if k not in order]
     rows = []
     for k in order:
-        ra, rb = va.get(k), vb.get(k)
-        x = ra.value if ra else None
-        y = rb.value if rb else None
-        rows.append({"Élément": (ra or rb).name, "A": x, "B": y,
-                     "Écart (B − A)": (y - x) if x is not None and y is not None else None})
+        found = {lab: values[lab].get(k) for lab in labels}
+        row = {"Élément": next(r for r in found.values() if r).name}
+        for lab in labels:
+            row[lab] = found[lab].value if found[lab] else None
+        x = row[ref]
+        for lab in labels[1:]:
+            y = row[lab]
+            row[gap_label(lab, ref)] = (y - x) if x is not None and y is not None else None
+        rows.append(row)
     return rows
+
+
+def compare_indicator(a: Scenario, b: Scenario, key: str) -> list[dict]:
+    """Cas de deux scénarios : colonnes ``A``, ``B`` et ``Écart (B − A)``."""
+    return compare_indicator_n({"A": a, "B": b}, key)
 
 
 def path_names(sc: Scenario, n: int | None = 10) -> list[tuple[str, ...]]:
@@ -71,14 +98,25 @@ def path_names(sc: Scenario, n: int | None = 10) -> list[tuple[str, ...]]:
     return [tuple(f.name for f in c.flows) for c in cycles]
 
 
+def compare_critical_paths_n(scenarios: dict[str, Scenario], n: int = 10) -> list[dict]:
+    """Les ``n`` premiers cycles de chaque scénario, avec leur rang et leur score dans tous
+    les scénarios (``None`` : cycle absent de ce scénario)."""
+    rank, score, wanted = {}, {}, []
+    for lab, sc in scenarios.items():
+        paths = path_names(sc, None)
+        rank[lab] = {p: i + 1 for i, p in enumerate(paths)}
+        score[lab] = {p: c.score for p, c in zip(paths, sc.cycles.cycles)}
+        wanted += [p for p in paths[:n] if p not in wanted]
+    rows = []
+    for p in wanted:
+        row = {"Cycle (flux)": " | ".join(p)}
+        for lab in scenarios:
+            row[f"Rang {lab}"] = rank[lab].get(p)
+            row[f"Score {lab}"] = score[lab].get(p)
+        rows.append(row)
+    return rows
+
+
 def compare_critical_paths(a: Scenario, b: Scenario, n: int = 10) -> list[dict]:
-    """Rang des ``n`` premiers cycles de chaque scénario, et leur rang dans l'autre scénario."""
-    all_a, all_b = path_names(a, None), path_names(b, None)
-    score_a = {p: c.score for p, c in zip(all_a, a.cycles.cycles)}
-    score_b = {p: c.score for p, c in zip(all_b, b.cycles.cycles)}
-    rank_a = {p: i + 1 for i, p in enumerate(all_a)}
-    rank_b = {p: i + 1 for i, p in enumerate(all_b)}
-    wanted = all_a[:n] + [p for p in all_b[:n] if p not in set(all_a[:n])]
-    return [{"Cycle (flux)": " | ".join(p),
-             "Rang A": rank_a.get(p), "Score A": score_a.get(p),
-             "Rang B": rank_b.get(p), "Score B": score_b.get(p)} for p in wanted]
+    """Cas de deux scénarios : colonnes ``Rang A``, ``Score A``, ``Rang B``, ``Score B``."""
+    return compare_critical_paths_n({"A": a, "B": b}, n)

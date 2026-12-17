@@ -19,7 +19,8 @@ import pytest
 from reference_network import REFERENCE_PATHS, reference_network
 from svn_core import compute_all, find_cycles, outside_cycles
 from svn_core import io as svn_io
-from svn_core.comparaison import Scenario, compare_critical_paths, compare_indicator
+from svn_core.comparaison import (Scenario, compare_critical_paths, compare_critical_paths_n,
+                                  compare_indicator, compare_indicator_n)
 
 DIR = Path(__file__).resolve().parents[1] / "data" / "examples" / "doughnut"
 FILES = {"T0": "T0_base.json", "T1": "T1_doughnut_global.json", "T2": "T2_doughnut_2_noeuds.json",
@@ -156,6 +157,23 @@ def test_comparaison_t0_t1():
     assert rows["Doughnut"]["A"] is None and rows["Doughnut"]["Écart (B − A)"] is None
     cp = compare_critical_paths(a, b)
     assert len(cp) == 10 and all(r["Rang A"] == r["Rang B"] for r in cp)
+
+
+def test_comparaison_trois_scenarios_t0_t1_t2():
+    t0, t1, t2 = (Scenario.of(load(t)) for t in ("T0", "T1", "T2"))
+    rows = {r["Élément"]: r for r in compare_indicator_n({"A": t0, "B": t1, "C": t2}, "INFLUENCE_RECUS")}
+    deux = {r["Élément"]: r for r in compare_indicator(t0, t1, "INFLUENCE_RECUS")}
+    for nom, r in deux.items():  # A et B identiques au cas à deux scénarios
+        assert rows[nom]["A"] == r["A"] and rows[nom]["B"] == r["B"]
+        assert rows[nom]["Écart (B − A)"] == r["Écart (B − A)"]
+    assert rows["Doughnut"]["C"] is None  # T2 n'a pas de nœud « Doughnut » global
+    assert "Doughnut" not in [n for n, r in rows.items() if r["A"] is not None]
+    nouveaux = [n for n, r in rows.items() if r["A"] is None and r["C"] is not None]
+    assert len(nouveaux) == 2  # les deux nœuds du Doughnut de T2
+    assert all(rows[n]["Écart (C − A)"] is None for n in nouveaux)
+    cp = compare_critical_paths_n({"A": t0, "B": t1, "C": t2})
+    assert len(cp) == 10 and all(r["Rang A"] == r["Rang B"] == r["Rang C"] for r in cp)
+    assert compare_critical_paths_n({"A": t0, "B": t1}) == compare_critical_paths(t0, t1)
 
 
 def test_fichiers_json_valides():

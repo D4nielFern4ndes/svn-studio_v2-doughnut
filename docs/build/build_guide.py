@@ -37,7 +37,7 @@ FIGURES = {
     "Étape 5": ("cycles.png", "Étape 5 « Cycles de valeur » : une ligne sélectionnée affiche le détail du calcul."),
     "Étape 6": ("priorisation.png", "Étape 6 « Priorisation » : indicateur WSO sur l'exemple pédagogique."),
     "Étape 7": ("exporter.png", "Étape 1 « Importer / exporter », onglet Exporter."),
-    "Outil": ("comparaison.png", "Outil « Comparer deux scénarios » : le projet actuel (A) face à un projet importé (B)."),
+    "Outil": ("comparaison.png", "Outil « Comparer des scénarios » : T0 (A, référence), T1 (B) et T2 (C) côte à côte."),
 }
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",

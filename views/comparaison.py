@@ -3,21 +3,58 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import ui_state
-from svn_core import METRICS, outside_cycles
+from svn_core import METRICS, examples, outside_cycles
 from svn_core import io as svn_io
-from svn_core.comparaison import Scenario, compare_critical_paths, compare_indicator, summary
+from svn_core.comparaison import (LETTERS, Scenario, compare_critical_paths_n, compare_indicator_n,
+                                  gap_label, summary)
+from svn_core.model import Project
 
-st.title("Comparer deux scénarios")
+MAX_COMPARE = 4
+COLORS = ["#9aa5b1", "#298ca6", "#e09f3e", "#7b5ea7"]  # A (référence) gris, puis B, C, D
+
+st.title("Comparer des scénarios")
 st.markdown(
-    "Mettez côte à côte deux versions d'un même réseau, par exemple **sans** et **avec** une nouvelle "
-    "partie prenante. Le **scénario A** est le projet actuel. Le **scénario B** est un fichier "
-    "que vous importez ici : projet JSON, ou tableau de flux CSV, TXT, JSON ou XLSX. Les parties prenantes et les flux sont rapprochés par leur **nom**.")
+    "Mettez côte à côte **deux à quatre** versions d'un même réseau, par exemple **sans** "
+    "Doughnut, avec un **Doughnut global** et avec un **Doughnut en deux nœuds**. "
+    "Enregistrez d'abord chaque scénario dans la liste ci-dessous (le projet actuel, un exemple "
+    "ou un fichier), puis choisissez ceux à comparer. Les parties prenantes et les flux sont "
+    "rapprochés par leur **nom**.")
 
+saved: dict[str, Project] = st.session_state.setdefault("scenarios", {})
+
+
+def _add(name: str, project: Project) -> None:
+    """Ajoute une copie du projet à la liste (le nom est rendu unique)."""
+    name = name.strip() or "Scénario"
+    base, i = name, 2
+    while name in saved:
+        name, i = f"{base} ({i})", i + 1
+    copy = Project.from_dict(project.to_dict())  # copie : les modifications suivantes ne la changent pas
+    copy.name = name
+    saved[name] = copy
+    chosen = st.session_state.get("cmp_chosen")
+    if chosen is not None and len(chosen) < MAX_COMPARE:  # le nouveau scénario est choisi d'office
+        st.session_state.cmp_chosen = [*chosen, name]
+    st.toast(f"Scénario « {name} » enregistré.", icon=":material/check:")
+
+
+# --- 1. Enregistrer des scénarios ---------------------------------------------------------
+st.subheader("Scénarios enregistrés", divider="gray")
 a_project = ui_state.project()
-with st.container(border=True):
-    st.markdown("#### :material/upload_file: Scénario B")
-    up = st.file_uploader("Fichier à comparer au projet actuel", type=svn_io.SUPPORTED_TYPES,
-                          key="up_compare",
+t_cur, t_ex, t_file = st.tabs([":material/save: Projet actuel", ":material/school: Exemple",
+                               ":material/upload_file: Fichier"])
+with t_cur:
+    st.caption("Une copie du projet tel qu'il est maintenant. Vous pouvez ensuite le modifier "
+               "(étapes 1 à 3) et enregistrer la nouvelle version comme un autre scénario.")
+    name = st.text_input("Nom du scénario", value=a_project.name, key="cmp_name_current")
+    if st.button("Enregistrer le projet actuel", type="primary", key="cmp_add_current"):
+        _add(name, a_project)
+with t_ex:
+    choice = st.selectbox("Exemple", list(examples.EXAMPLES), key="cmp_example")
+    if st.button("Ajouter l'exemple", key="cmp_add_example"):
+        _add(choice, examples.EXAMPLES[choice]())
+with t_file:
+    up = st.file_uploader("Fichier du scénario", type=svn_io.SUPPORTED_TYPES, key="up_compare",
                           help="Projet JSON sauvegardé, ou tableau de flux CSV, TXT, JSON ou XLSX "
                                "(mêmes formats que l'étape 1).")
     if up:
@@ -26,49 +63,72 @@ with st.container(border=True):
         except ValueError as e:
             st.error(f"Fichier non valide : {e}", icon=":material/error:")
         else:
+            stem = up.name.rsplit(".", 1)[0]
             if loaded.project is not None:
-                st.session_state.compare_b = loaded.project
+                new = loaded.project
             else:
-                # Tableau de flux : par défaut, même projet central que le scénario A (par son nom).
-                b_new = loaded.to_project(up.name.rsplit(".", 1)[0], a_project.name_of(a_project.focal))
-                prev = st.session_state.get("compare_b")
-                if prev is not None and st.session_state.get("compare_b_file") == up.file_id:
-                    b_new = prev  # garder le choix du projet central entre deux affichages
-                st.session_state.compare_b = b_new
-                st.session_state.compare_b_file = up.file_id
-                if b_new.stakeholders:
-                    ids = [s.id for s in b_new.stakeholders]
-                    b_new.focal = st.selectbox(
-                        "Projet central du scénario B", ids, index=ids.index(b_new.focal)
-                        if b_new.focal in ids else 0, format_func=b_new.name_of, key=f"cmp_focal_b_{up.file_id}",
+                # Tableau de flux : par défaut, même projet central que le projet actuel (par son nom).
+                new = loaded.to_project(stem, a_project.name_of(a_project.focal))
+                if new.stakeholders:
+                    ids = [s.id for s in new.stakeholders]
+                    new.focal = st.selectbox(
+                        "Projet central de ce scénario", ids,
+                        index=ids.index(new.focal) if new.focal in ids else 0,
+                        format_func=new.name_of, key=f"cmp_focal_{up.file_id}",
                         help="Un tableau de flux ne dit pas quel est le projet central. Par défaut, "
-                             "celui du scénario A s'il existe sous le même nom.")
+                             "celui du projet actuel s'il existe sous le même nom.")
                 if loaded.table.errors:
                     st.caption(f":material/warning: {len(loaded.table.errors)} ligne(s) ignorée(s) "
                                "dans ce fichier (voir l'aperçu de l'étape 1).")
+            fname = st.text_input("Nom du scénario", value=stem, key=f"cmp_name_{up.file_id}")
+            if st.button("Ajouter le fichier", key="cmp_add_file"):
+                _add(fname, new)
 
-b_project = st.session_state.get("compare_b")
-if b_project is None:
-    ui_state.empty_state("Importez un fichier pour le scénario B. Le scénario A est le projet actuel "
-                         "(changez-le à l'étape 1 si besoin).", ui_state.STEPS[0][0],
-                         "Changer le projet actuel")
+if saved:
+    for i, (n, p) in enumerate(list(saved.items())):
+        c1, c2 = st.columns([6, 1], vertical_alignment="center")
+        c1.markdown(f"**{n}** · {len(p.stakeholders)} parties prenantes, {len(p.valid_flows())} flux")
+        if c2.button("Retirer", key=f"cmp_del_{i}", icon=":material/delete:", use_container_width=True):
+            del saved[n]
+            st.rerun()
+    st.caption(":material/info: La liste est gardée tant que l'onglet du navigateur reste ouvert. "
+               "Pour conserver un scénario, exportez-le en JSON à l'étape 1.")
+
+if len(saved) < 2:
+    ui_state.empty_state("Enregistrez au moins deux scénarios pour les comparer.")
     st.stop()
 
-a, b = Scenario.of(a_project), Scenario.of(b_project)
+# --- 2. Choisir les scénarios ---------------------------------------------------------------
+names = list(saved)
+if "cmp_chosen" in st.session_state:  # retirer les scénarios supprimés de la sélection
+    st.session_state.cmp_chosen = [n for n in st.session_state.cmp_chosen if n in saved]
+chosen = st.multiselect(
+    f"Scénarios à comparer (2 à {MAX_COMPARE})", names, default=names[:MAX_COMPARE],
+    max_selections=MAX_COMPARE, key="cmp_chosen",
+    help="Le premier scénario choisi (A) est la référence : les écarts sont calculés par rapport à lui.")
+if len(chosen) < 2:
+    ui_state.empty_state("Choisissez au moins deux scénarios.")
+    st.stop()
+
+labels = LETTERS[:len(chosen)]
+scs = {lab: Scenario.of(saved[n]) for lab, n in zip(labels, chosen)}
+ref = labels[0]
+st.caption(" · ".join(f"**{lab}** : {n}" for lab, n in zip(labels, chosen))
+           + f" — **{ref}** est la référence.")
 
 # --- Chiffres clés -------------------------------------------------------------------
 st.subheader("Chiffres clés", divider="gray")
-sa, sb = summary(a), summary(b)
-st.caption(f"**A** : {a_project.name} · **B** : {b_project.name}")
-st.dataframe(pd.DataFrame([{"": k, "A": sa[k], "B": sb[k]} for k in sa]),
+sums = {lab: summary(sc) for lab, sc in scs.items()}
+first = sums[ref]
+st.dataframe(pd.DataFrame([{"": k, **{lab: sums[lab][k] for lab in labels}} for k in first]),
              hide_index=True, use_container_width=True,
-             column_config={c: st.column_config.NumberColumn(format="%.4g") for c in ("A", "B")})
-for label, sc in (("A", a), ("B", b)):
+             column_config={lab: st.column_config.NumberColumn(format="%.4g") for lab in labels})
+for lab, sc in scs.items():
     if sc.cycles.truncated:
-        st.warning(f"Scénario {label} : réseau très grand, seuls les cycles les plus forts sont gardés.")
+        st.warning(f"Scénario {lab} : réseau très grand, seuls les cycles les plus forts sont gardés.")
     out = outside_cycles(sc.project, sc.cycles)
     if out:
-        st.caption(f":material/visibility_off: Scénario {label} · hors de tous les cycles (WSO = 0) : "
+        st.caption(f":material/visibility_off: Scénario {lab} · hors de tous les cycles (WSO = 0) : "
                    + " ; ".join(f"{sc.project.name_of(sid)}, {reason}" for sid, reason in out))
 
 # --- Un indicateur ---------------------------------------------------------------------
@@ -79,37 +139,37 @@ key = st.segmented_control("Indicateur", list(LABELS), default="WSO", format_fun
                            key="cmp_metric") or "WSO"
 m = METRICS[key]
 st.caption(f"{m['title']} · {m['formula']}")
-rows = compare_indicator(a, b, key)
+rows = compare_indicator_n(scs, key)
 if not rows:
     ui_state.empty_state("Aucun élément à comparer avec cet indicateur.")
 else:
     df = pd.DataFrame(rows)
     fmt = "percent" if m["unit"] == "pct" else "%.4f"
+    value_cols = list(labels) + [gap_label(lab, ref) for lab in labels[1:]]
     tab_table, tab_chart = st.tabs([":material/table: Tableau", ":material/bar_chart: Graphique"])
     with tab_table:
         st.dataframe(df, hide_index=True, use_container_width=True,
-                     column_config={c: st.column_config.NumberColumn(format=fmt)
-                                    for c in ("A", "B", "Écart (B − A)")})
+                     column_config={c: st.column_config.NumberColumn(format=fmt) for c in value_cols})
         st.caption("Case vide : l'élément n'existe pas dans ce scénario.")
     with tab_chart:
         fig = go.Figure()
-        for col, color in (("A", "#9aa5b1"), ("B", "#298ca6")):
-            fig.add_bar(name=col, y=df["Élément"], x=df[col], orientation="h", marker_color=color,
-                        hovertemplate="%{y} : %{x:.4f}<extra>" + col + "</extra>")
+        for lab, color in zip(labels, COLORS):
+            fig.add_bar(name=lab, y=df["Élément"], x=df[lab], orientation="h", marker_color=color,
+                        hovertemplate="%{y} : %{x:.4f}<extra>" + lab + "</extra>")
         fig.update_layout(barmode="group", yaxis=dict(autorange="reversed", title=None),
                           xaxis=dict(title=None, tickformat=".0%" if m["unit"] == "pct" else ".2f"),
-                          height=max(280, 52 * len(df)), margin=dict(l=10, r=30, t=10, b=10),
-                          legend=dict(orientation="h", y=1.05))
+                          height=max(280, (26 + 13 * len(labels)) * len(df)),
+                          margin=dict(l=10, r=30, t=10, b=10), legend=dict(orientation="h", y=1.05))
         st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
 
 # --- Chemins critiques -------------------------------------------------------------------
 st.subheader("Chemins critiques", divider="gray")
-st.caption("Les 10 meilleurs cycles de chaque scénario, avec leur rang dans l'autre scénario. "
+st.caption("Les 10 meilleurs cycles de chaque scénario, avec leur rang dans les autres scénarios. "
            "Un cycle est identifié par la suite des noms de ses flux. Case vide : cycle absent.")
-cp = compare_critical_paths(a, b)
+cp = compare_critical_paths_n(scs)
 if cp:
     st.dataframe(pd.DataFrame(cp), hide_index=True, use_container_width=True,
-                 column_config={"Score A": st.column_config.NumberColumn(format="%.4f"),
-                                "Score B": st.column_config.NumberColumn(format="%.4f")})
+                 column_config={f"Score {lab}": st.column_config.NumberColumn(format="%.4f")
+                                for lab in labels})
 else:
-    ui_state.empty_state("Aucun cycle dans les deux scénarios.")
+    ui_state.empty_state("Aucun cycle dans les scénarios choisis.")

@@ -117,17 +117,14 @@ def main() -> None:
             page.get_by_role("tab", name="Exporter").click()
             settle(page)
             shot(page, "exporter")
-            # Comparaison : A = T0_base.json (ouvert à l'étape 1), B = T1_doughnut_global.json.
-            ex = ROOT / "data" / "examples" / "doughnut"
-            page.get_by_role("tab", name="Importer").click()
-            settle(page)
-            page.locator('[data-testid="stFileUploaderDropzoneInput"]').set_input_files(str(ex / "T0_base.json"))
-            settle(page, 2)
-            page.get_by_role("button", name="Ouvrir ce projet").click()
-            settle(page)
-            goto(page, "Comparer deux scénarios")
-            page.locator('[data-testid="stFileUploaderDropzoneInput"]').set_input_files(
-                str(ex / "T1_doughnut_global.json"))
+            # Comparaison : T0, T1 et T2 ajoutés depuis l'onglet « Exemple ».
+            goto(page, "Comparer des scénarios")
+            page.get_by_role("tab", name="Exemple").click()
+            for cle in ("T0", "(T1)", "(T2)"):
+                page.get_by_role("combobox", name="Exemple").click()
+                page.get_by_role("option", name=cle).first.click()
+                page.get_by_role("button", name="Ajouter l'exemple").click()
+                settle(page)
             settle(page, 3)
             shot(page, "comparaison")
             browser.close()

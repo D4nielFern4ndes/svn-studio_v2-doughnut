@@ -103,7 +103,7 @@ L'application s'ouvre dans le navigateur (`http://localhost:8501`) et fonctionne
 connexion Internet. Le fichier `README.md` du dépôt détaille l'installation, notamment sous Windows.
 
 Le menu de gauche a trois parties : **Démarrer** (accueil et ce guide), **Analyse pas à pas**
-(les étapes 1 à 6, dans l'ordre) et **Outils** (comparaison de deux scénarios). En bas de chaque
+(les étapes 1 à 6, dans l'ordre) et **Outils** (comparaison de scénarios). En bas de chaque
 page, les liens *Précédent* et *Suivant* mènent à l'étape voisine. L'encadré **Projet actuel**, en haut à gauche, montre l'avancement du modèle et
 la prochaine chose à faire.
 
@@ -215,21 +215,32 @@ Page **1. Importer / exporter**, onglet **Exporter** :
   indicateurs ;
 - **Autres outils** : `input_vertex.dat` et `input_edge.dat` pour l'outil MatrixPath (voir partie 6).
 
-### Outil — Comparer deux scénarios
+### Outil — Comparer des scénarios
 
-Menu **Outils › Comparer deux scénarios**. Le scénario A est le projet actuel ; le scénario B est un
-fichier importé sur cette page, dans les mêmes formats qu'à l'étape 1 : projet JSON, ou tableau de
-flux CSV, TXT, JSON ou XLSX. Un tableau de flux ne dit pas quel est le projet central : l'outil
-prend celui du scénario A s'il existe sous le même nom, et un menu permet d'en choisir un autre. La page met côte à côte les chiffres clés (nombre de cycles,
-meilleur cycle), un indicateur au choix (WSO, influence moyenne, WOO, WIO, WVFO) avec l'écart
-B − A, et les 10 chemins critiques de chaque scénario avec leur rang dans l'autre. Les parties
-prenantes et les flux sont rapprochés par leur **nom** : gardez les mêmes noms dans les deux
-fichiers. Une case vide signifie que l'élément n'existe pas dans ce scénario.
+Menu **Outils › Comparer des scénarios**. La page compare **deux à quatre** scénarios.
 
-Exemple : page **Accueil**, chargez le scénario *T0 sans Doughnut* depuis le menu d'exemples.
-Sur cette page, importez ensuite `T1_doughnut_global.json` comme scénario B. Pour obtenir ce
-fichier sans passer par le dépôt : chargez *Test 1 · Doughnut global (T1)* depuis le menu,
-exportez-le en JSON (page 1, onglet **Exporter**), puis rechargez T0.
+1. **Enregistrer les scénarios.** Trois onglets permettent d'ajouter un scénario à la liste :
+   *Projet actuel* (une copie du projet tel qu'il est maintenant, sous le nom de votre choix),
+   *Exemple* (un exemple du menu de l'accueil) et *Fichier* (mêmes formats qu'à l'étape 1 :
+   projet JSON, ou tableau de flux CSV, TXT, JSON ou XLSX). Un tableau de flux ne dit pas quel
+   est le projet central : l'outil prend celui du projet actuel s'il existe sous le même nom, et
+   un menu permet d'en choisir un autre. On peut ainsi enregistrer le projet, le modifier aux
+   étapes 1 à 3, enregistrer la nouvelle version, et ainsi de suite. Le bouton *Retirer* enlève
+   un scénario de la liste.
+2. **Choisir les scénarios à comparer** (2 à 4). Ils reçoivent les lettres A, B, C, D dans
+   l'ordre du choix ; **A est la référence**.
+3. **Lire les résultats.** La page met côte à côte les chiffres clés (nombre de cycles, meilleur
+   cycle), un indicateur au choix (WSO, influence moyenne, WOO, WIO, WVFO) avec l'écart de chaque
+   scénario à la référence (B − A, C − A, D − A), et les 10 chemins critiques de chaque scénario
+   avec leur rang dans tous les autres.
+
+Les parties prenantes et les flux sont rapprochés par leur **nom** : gardez les mêmes noms dans
+tous les fichiers. Une case vide signifie que l'élément n'existe pas dans ce scénario. La liste
+est gardée tant que l'onglet du navigateur reste ouvert : exportez chaque scénario en JSON
+(étape 1) pour le conserver.
+
+Exemple : dans l'onglet *Exemple*, ajoutez *T0 sans Doughnut*, *Test 1 · Doughnut global (T1)*
+et *Test 2 · Doughnut en deux nœuds (T2)*, puis comparez les trois (A = T0).
 
 ---
 

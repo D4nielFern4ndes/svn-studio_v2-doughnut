@@ -18,7 +18,7 @@ home = st.Page("views/accueil.py", title="Accueil", icon=":material/home:", defa
 guide = st.Page("views/guide.py", title="Guide méthodologique", icon=":material/menu_book:")
 steps = [st.Page(path, title=f"{i + 1}. {title}", icon=icon)
          for i, (path, title, icon, _) in enumerate(ui_state.STEPS)]
-compare = st.Page("views/comparaison.py", title="Comparer deux scénarios", icon=":material/compare:")
+compare = st.Page("views/comparaison.py", title="Comparer des scénarios", icon=":material/compare:")
 nav = st.navigation({"Démarrer": [home, guide], "Analyse pas à pas": steps, "Outils": [compare]})
 
 with st.sidebar:

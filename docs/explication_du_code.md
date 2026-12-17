@@ -25,7 +25,7 @@ svn-studio_v2-doughnut/
 │   ├── cycles.py           # recherche des cycles de valeur
 │   ├── metrics.py          # WSO, WOO, WIO, WVFO, influence moyenne (émis, reçus, global)
 │   ├── io.py               # JSON, CSV, fichiers .dat de MatrixPath
-│   ├── comparaison.py      # mise côte à côte de deux scénarios
+│   ├── comparaison.py      # mise côte à côte de plusieurs scénarios
 │   └── examples.py         # exemple pédagogique
 ├── data/examples/          # les mêmes exemples en JSON et CSV
 │   └── doughnut/           # scénarios T0, T1, T2 (et variantes avec retour) des tests Doughnut
@@ -92,15 +92,19 @@ triée par valeur décroissante :
 `METRICS` contient le titre, la question et la formule affichés dans l'interface.
 `compute_all()` calcule tout d'un coup.
 
-### `comparaison.py` — deux scénarios côte à côte
+### `comparaison.py` — plusieurs scénarios côte à côte
 
 `Scenario.of(project)` calcule les cycles et tous les indicateurs d'un projet.
-`compare_indicator(a, b, clé)` renvoie, pour chaque élément, la valeur dans A, dans B et l'écart
-(`None` si l'élément est absent d'un scénario). `compare_critical_paths(a, b)` donne les 10
-meilleurs cycles de chaque scénario avec leur rang dans l'autre. Les éléments sont rapprochés par
+`compare_indicator_n({"A": a, "B": b, "C": c}, clé)` renvoie, pour chaque élément, sa valeur dans
+chaque scénario et l'écart avec le premier, qui sert de référence (`Écart (B − A)`,
+`Écart (C − A)`... ; `None` si l'élément est absent d'un scénario).
+`compare_critical_paths_n(scénarios)` donne les 10 meilleurs cycles de chaque scénario avec leur
+rang et leur score dans tous les autres. `compare_indicator(a, b, clé)` et
+`compare_critical_paths(a, b)` sont le cas de deux scénarios. Les éléments sont rapprochés par
 leur nom, car deux fichiers peuvent utiliser des identifiants différents. Aucun nouveau calcul :
 on réutilise `find_cycles` et `compute_all`. Page correspondante : `views/comparaison.py`
-(menu *Outils*).
+(menu *Outils*). Les scénarios enregistrés sont des copies gardées dans
+`st.session_state.scenarios` (nom → projet) : modifier ensuite le projet actuel ne les change pas.
 
 ### `io.py` — import et export
 

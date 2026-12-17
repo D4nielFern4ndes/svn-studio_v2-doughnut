@@ -23,21 +23,64 @@ def test_page(page, example):
     assert not at.exception, at.exception
 
 
-def test_page_comparaison_avec_deux_scenarios():
-    """La page de comparaison s'affiche avec T0 (scénario A) et T1 (scénario B)."""
+def _scenario(nom):
     from svn_core import io as svn_io
 
     d = ROOT / "data" / "examples" / "doughnut"
+    return svn_io.load_json((d / nom).read_text(encoding="utf-8"))
+
+
+def test_page_comparaison_avec_deux_scenarios():
+    """La page de comparaison s'affiche avec T0 (scénario A) et T1 (scénario B)."""
     at = st_testing.AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
-    at.session_state["project"] = svn_io.load_json((d / "T0_base.json").read_text(encoding="utf-8"))
-    at.session_state["compare_b"] = svn_io.load_json(
-        (d / "T1_doughnut_global.json").read_text(encoding="utf-8"))
+    at.session_state["scenarios"] = {"T0": _scenario("T0_base.json"),
+                                     "T1": _scenario("T1_doughnut_global.json")}
     at.run()
     at.switch_page("views/comparaison.py")
     at.run()
     assert not at.exception, at.exception
     assert len(at.dataframe) >= 3
     assert any("Doughnut" in c.value for c in at.caption)
+
+
+def test_page_comparaison_avec_quatre_scenarios():
+    """Quatre scénarios côte à côte : colonnes A à D et écarts à la référence A."""
+    at = st_testing.AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+    at.session_state["scenarios"] = {
+        "T0": _scenario("T0_base.json"), "T1": _scenario("T1_doughnut_global.json"),
+        "T2": _scenario("T2_doughnut_2_noeuds.json"),
+        "T1 bis": _scenario("T1_doughnut_global_retour.json")}
+    at.run()
+    at.switch_page("views/comparaison.py")
+    at.run()
+    assert not at.exception, at.exception
+    cols = list(at.dataframe[1].value.columns)
+    assert cols[:5] == ["Élément", "A", "B", "C", "D"]
+    assert "Écart (D − A)" in cols
+    assert "Rang D" in at.dataframe[2].value.columns
+
+
+def test_page_comparaison_enregistrer_et_retirer():
+    """Enregistrer le projet actuel puis un exemple, retirer un scénario."""
+    from svn_core import examples
+
+    at = st_testing.AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+    at.session_state["project"] = examples.essai_de_jeu()
+    at.run()
+    at.switch_page("views/comparaison.py")
+    at.run()
+    at.button(key="cmp_add_current").click().run()
+    at.button(key="cmp_add_example").click().run()
+    assert not at.exception, at.exception
+    assert len(at.session_state["scenarios"]) == 2
+    assert len(at.dataframe) >= 3
+    # la copie enregistrée ne suit pas les modifications du projet actuel
+    at.session_state["project"].flows.clear()
+    assert at.session_state["scenarios"][next(iter(at.session_state["scenarios"]))].flows
+    at.button(key="cmp_del_0").click().run()
+    assert not at.exception, at.exception
+    assert len(at.session_state["scenarios"]) == 1
+    assert len(at.dataframe) == 0
 
 
 @pytest.mark.parametrize("page", ["cycles.py", "priorisation.py"])
@@ -64,8 +107,7 @@ def test_page_comparaison_avec_tableau_de_flux_en_scenario_b():
     a = examples.essai_de_jeu()
     b = svn_io.read_file("b.xlsx", svn_io.flows_xlsx(a)).to_project("B", a.name_of(a.focal))
     at = st_testing.AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
-    at.session_state["project"] = a
-    at.session_state["compare_b"] = b
+    at.session_state["scenarios"] = {"A": a, "B": b}
     at.run()
     at.switch_page("views/comparaison.py")
     at.run()
